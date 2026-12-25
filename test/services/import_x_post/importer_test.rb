@@ -38,6 +38,7 @@ module ImportXPost
           assert_equal 1, result.created.size
           assert_empty result.skipped
           post = result.created.first
+          assert post.reload.pending?
           assert_equal "101", post.x_post_id
           assert_equal "https://x.com/JapanChessFed/status/101", post.url
         end
