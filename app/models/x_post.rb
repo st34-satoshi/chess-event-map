@@ -16,6 +16,8 @@ class XPost < ApplicationRecord
     save_failed: "save_failed"
   }, default: "pending"
 
+  after_update_commit :notify_review_needed, if: :saved_change_to_event_detection_status?
+
   validates :x_post_id, presence: true, uniqueness: true
   validates :text, presence: true
   validates :posted_at, presence: true
@@ -23,4 +25,10 @@ class XPost < ApplicationRecord
     format: URI::DEFAULT_PARSER.make_regexp(%w[http https]),
     length: { maximum: 255 },
     allow_blank: true
+
+  private
+
+  def notify_review_needed
+    NotifySlackOfXPostReviewJob.perform_later(id) if save_failed?
+  end
 end

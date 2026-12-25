@@ -15,18 +15,10 @@ namespace :import_x_post do
     abort "Import failed: #{e.message}"
   end
 
-  desc "Detect and save events from pending X posts via Claude"
-  task save_events: :environment do
-    result = ImportXPost::EventDetectionBatch.call do |detection|
-      line = "#{detection.status}: #{detection.x_post.public_uid} (@#{detection.x_post.x_account.at_name})"
-      line = "#{line} — #{detection.error}" if detection.error.present?
-      puts line
-    end
-
-    puts "Done. #{result.counts.map { |status, count| "#{status}=#{count}" }.join(' ')}"
-  rescue Claude::Error, ActiveRecord::RecordInvalid => e
-    SlackNotifier.notify("【チェスイベントマップ】X投稿のイベント調査が失敗しました。\n#{e.message}")
-    abort "Save events failed: #{e.message}"
+  # External schedulers may still invoke this after fetch during rollout.
+  desc "Deprecated: pending X posts are reviewed by Codex"
+  task :save_events do
+    puts "X post detection moved to Codex. No events or posts were changed."
   end
 
   desc "Reset save_failed X posts from the last month back to pending"
