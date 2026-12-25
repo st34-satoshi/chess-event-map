@@ -5,5 +5,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   # Chrome 159 rejects Capybara 3.40's wildcard Storage.clearDataForOrigin.
   # Close the browser before Rails resets the session so each test starts clean.
-  teardown { page.driver.quit }
+  def after_teardown
+    page.driver.quit
+  ensure
+    super
+  end
 end
